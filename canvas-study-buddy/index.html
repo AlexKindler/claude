@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canvas Study Buddy</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <h1 class="logo">Canvas Study Buddy</h1>
+    </div>
+    <div class="header-right">
+      <button id="theme-toggle" class="icon-btn" title="Toggle theme">
+        <span class="theme-icon-dark">&#9790;</span>
+        <span class="theme-icon-light">&#9728;</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Step Indicator -->
+  <nav class="stepper">
+    <div class="step active" data-step="1">
+      <span class="step-number">1</span>
+      <span class="step-label">Setup</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" data-step="2">
+      <span class="step-number">2</span>
+      <span class="step-label">Class</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" data-step="3">
+      <span class="step-number">3</span>
+      <span class="step-label">Configure</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" data-step="4">
+      <span class="step-number">4</span>
+      <span class="step-label">Study</span>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ========== VIEW 1: SETUP ========== -->
+    <section id="view-setup" class="view active">
+      <div class="card">
+        <h2>Claude API Key</h2>
+        <p class="hint">Required. Your key stays in your browser — never sent to any server except Anthropic's API.</p>
+        <div class="input-group">
+          <input type="password" id="claude-key" placeholder="sk-ant-..." autocomplete="off">
+          <button id="test-claude" class="btn btn-secondary">Test</button>
+        </div>
+        <div id="claude-key-status" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Canvas LMS <span class="badge">Optional</span></h2>
+        <p class="hint">Connect to pull your courses automatically. Or skip and enter info manually.</p>
+        <div class="input-group">
+          <input type="url" id="canvas-url" placeholder="https://your-school.instructure.com" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <input type="password" id="canvas-token" placeholder="Canvas API Token" autocomplete="off">
+          <button id="test-canvas" class="btn btn-secondary">Test</button>
+        </div>
+        <div id="canvas-status" class="status-msg"></div>
+      </div>
+
+      <div class="view-actions">
+        <button id="setup-next" class="btn btn-primary">Continue</button>
+      </div>
+    </section>
+
+    <!-- ========== VIEW 2: CLASS SELECTION ========== -->
+    <section id="view-class" class="view">
+      <div class="mode-toggle">
+        <button id="mode-canvas" class="btn btn-tab active">From Canvas</button>
+        <button id="mode-manual" class="btn btn-tab">Manual Entry</button>
+      </div>
+
+      <!-- Canvas Mode -->
+      <div id="canvas-mode" class="mode-panel active">
+        <div id="courses-loading" class="loading-inline" style="display:none;">
+          <div class="spinner-small"></div>
+          <span>Loading courses...</span>
+        </div>
+        <div id="courses-grid" class="courses-grid"></div>
+        <div id="no-courses" class="empty-state" style="display:none;">
+          <p>No active courses found. Try manual entry instead.</p>
+        </div>
+      </div>
+
+      <!-- Manual Mode -->
+      <div id="manual-mode" class="mode-panel">
+        <div class="card">
+          <h2>Class Details</h2>
+          <div class="form-field">
+            <label for="manual-class-name">Class Name</label>
+            <input type="text" id="manual-class-name" placeholder="e.g. Biology 101">
+          </div>
+          <div class="form-field">
+            <label for="manual-subject">Subject</label>
+            <input type="text" id="manual-subject" placeholder="e.g. Molecular Biology">
+          </div>
+          <div class="form-field">
+            <label for="manual-description">Description / Syllabus Notes</label>
+            <textarea id="manual-description" rows="4" placeholder="Paste any relevant syllabus info, textbook chapters, or topic lists..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-actions">
+        <button id="class-back" class="btn btn-ghost">Back</button>
+        <button id="class-next" class="btn btn-primary">Continue</button>
+      </div>
+    </section>
+
+    <!-- ========== VIEW 3: STUDY CONFIG ========== -->
+    <section id="view-config" class="view">
+      <div class="card">
+        <h2>What does your test/quiz cover?</h2>
+        <p class="hint">Be specific — the more detail you give, the better the study materials.</p>
+
+        <!-- Canvas context (shown if available) -->
+        <div id="canvas-context-section" style="display:none;">
+          <h3>Course Content</h3>
+          <div id="canvas-context-list" class="context-checklist"></div>
+        </div>
+
+        <div class="form-field">
+          <label for="topics-input">Topics, Chapters, or Notes</label>
+          <textarea id="topics-input" rows="5" placeholder="e.g. Chapters 5-7: Cell Division, Mitosis, Meiosis, DNA Replication..."></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="assessment-type">Assessment Type</label>
+          <select id="assessment-type">
+            <option value="test">Test / Exam</option>
+            <option value="quiz">Quiz</option>
+            <option value="midterm">Midterm</option>
+            <option value="final">Final Exam</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Study Materials to Generate</h2>
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="gen-flashcards" checked>
+            <span class="checkmark"></span>
+            Flashcards
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="gen-mcq" checked>
+            <span class="checkmark"></span>
+            Multiple Choice Questions
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="gen-short" checked>
+            <span class="checkmark"></span>
+            Short Answer Questions
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="gen-guide" checked>
+            <span class="checkmark"></span>
+            Study Guide
+          </label>
+        </div>
+
+        <div class="form-field">
+          <label for="quantity-slider">Number of items per type</label>
+          <div class="slider-group">
+            <input type="range" id="quantity-slider" min="5" max="30" value="10">
+            <span id="quantity-value">10</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-actions">
+        <button id="config-back" class="btn btn-ghost">Back</button>
+        <button id="config-generate" class="btn btn-primary btn-large">Generate Study Materials</button>
+      </div>
+    </section>
+
+    <!-- ========== VIEW 4: RESULTS ========== -->
+    <section id="view-results" class="view">
+      <div class="results-tabs">
+        <button class="btn btn-tab active" data-tab="flashcards">Flashcards</button>
+        <button class="btn btn-tab" data-tab="mcq">Multiple Choice</button>
+        <button class="btn btn-tab" data-tab="short-answer">Short Answer</button>
+        <button class="btn btn-tab" data-tab="study-guide">Study Guide</button>
+      </div>
+
+      <!-- Flashcards Tab -->
+      <div id="tab-flashcards" class="tab-panel active">
+        <div class="flashcards-controls">
+          <button id="fc-prev" class="btn btn-icon" title="Previous">&larr;</button>
+          <span id="fc-counter">1 / 10</span>
+          <button id="fc-next" class="btn btn-icon" title="Next">&rarr;</button>
+          <button id="fc-shuffle" class="btn btn-secondary btn-small">Shuffle</button>
+        </div>
+        <div id="flashcard-container" class="flashcard-container">
+          <div class="flashcard" id="flashcard">
+            <div class="flashcard-inner">
+              <div class="flashcard-front">
+                <p id="fc-front-text">Front of card</p>
+              </div>
+              <div class="flashcard-back">
+                <p id="fc-back-text">Back of card</p>
+              </div>
+            </div>
+          </div>
+          <p class="hint fc-hint">Click the card to flip</p>
+        </div>
+        <div id="flashcards-grid-view" class="flashcards-grid" style="display:none;"></div>
+        <div class="flashcards-view-toggle">
+          <button id="fc-single-view" class="btn btn-tab active">Single</button>
+          <button id="fc-grid-view" class="btn btn-tab">Grid</button>
+        </div>
+      </div>
+
+      <!-- Multiple Choice Tab -->
+      <div id="tab-mcq" class="tab-panel">
+        <div id="mcq-list" class="questions-list"></div>
+        <div id="mcq-score" class="score-display" style="display:none;"></div>
+      </div>
+
+      <!-- Short Answer Tab -->
+      <div id="tab-short-answer" class="tab-panel">
+        <div id="short-answer-list" class="questions-list"></div>
+      </div>
+
+      <!-- Study Guide Tab -->
+      <div id="tab-study-guide" class="tab-panel">
+        <div id="study-guide-content" class="study-guide"></div>
+      </div>
+
+      <div class="view-actions">
+        <button id="results-back" class="btn btn-ghost">New Session</button>
+        <button id="results-regenerate" class="btn btn-secondary">Regenerate</button>
+        <button id="results-print" class="btn btn-secondary">Print</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay" style="display:none;">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <p id="loading-text">Generating study materials...</p>
+      <div class="loading-progress">
+        <div id="loading-bar" class="loading-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/canvas-api.js"></script>
+  <script src="js/claude-api.js"></script>
+  <script src="js/prompts.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
