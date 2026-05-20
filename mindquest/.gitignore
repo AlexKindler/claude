@@ -3,6 +3,8 @@ node_modules/
 out/
 data/*.sqlite
 data/*.sqlite-journal
+data/*.sqlite-shm
+data/*.sqlite-wal
 .env*.local
 .DS_Store
 next-env.d.ts
